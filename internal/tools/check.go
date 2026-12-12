@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -121,7 +122,14 @@ func runCheck(ctx context.Context, e *Env, arg string) error {
 
 	mtuSmall := false
 	if pinged {
-		if mtu, local, err := e.mtu(ctx, ip, nil); err != nil {
+		// The search can be slow where big packets vanish. It must not use up the
+		// time and cost the reader the verdict.
+		mctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+		mtu, local, err := e.mtu(mctx, ip, nil)
+		cancel()
+		if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {
+			step(Dim, "MTU", "not measured: it took too long; run Path MTU for the full search")
+		} else if err != nil {
 			step(Dim, "MTU", "not measured: %v", err)
 		} else if mtu < local {
 			mtuSmall = true

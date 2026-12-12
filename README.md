@@ -129,7 +129,8 @@ fewer checks apply.
   only by you.
 - **Very short connections** that open and close between two readings appear in totals and counters, but not in the
   connection list. Use `--capture` to see them.
-- **Capture can fall behind** above roughly 100,000 packets per second. The number of missed packets is shown.
+- **Capture can fall behind** above roughly 100,000 packets per second. On Linux the number of missed packets is
+  shown; macOS does not report it here.
 - **Cost:** about 0.1 s of work per reading at 40,000 sockets. eriw slows its own polling rather than use more than a
   fifth of one CPU for it.
 

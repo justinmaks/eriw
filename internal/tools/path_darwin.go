@@ -79,6 +79,15 @@ func (e *Env) mtu(ctx context.Context, ip netip.Addr, report func(int, bool)) (i
 	if ip.Is6() {
 		return 0, 0, errors.New("IPv6 path MTU is not supported on macOS")
 	}
+	if ip.IsLoopback() {
+		lo, err := net.InterfaceByName("lo0")
+		if err != nil {
+			return 0, 0, err
+		}
+		return lo.MTU, lo.MTU, nil // there is no path to measure
+	}
+	// macOS refuses to send pings above net.inet.raw.maxdgram, 8192 bytes.
+	const maxPing = 8000
 	local := 1500
 	if c, err := net.Dial("udp4", join(ip, 9)); err == nil {
 		src := c.LocalAddr().(*net.UDPAddr).IP
@@ -88,7 +97,7 @@ func (e *Env) mtu(ctx context.Context, ip netip.Addr, report func(int, bool)) (i
 			addrs, _ := i.Addrs()
 			for _, a := range addrs {
 				if n, ok := a.(*net.IPNet); ok && n.IP.Equal(src) {
-					local = min(i.MTU, 9000)
+					local = min(i.MTU, maxPing)
 				}
 			}
 		}
@@ -96,7 +105,7 @@ func (e *Env) mtu(ctx context.Context, ip netip.Addr, report func(int, bool)) (i
 	test := func(size int) bool {
 		c, cancel := context.WithTimeout(ctx, 4*time.Second)
 		defer cancel()
-		ok := exec.CommandContext(c, "/sbin/ping", "-D", "-c", "2", "-i", "0.2", "-t", "2", "-s", fmt.Sprint(size-28), ip.String()).Run() == nil
+		ok := exec.CommandContext(c, "/sbin/ping", "-D", "-c", "2", "-i", "0.2", "-t", "1", "-s", fmt.Sprint(size-28), ip.String()).Run() == nil
 		if report != nil && ctx.Err() == nil {
 			report(size, ok)
 		}

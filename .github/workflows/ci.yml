@@ -25,6 +25,14 @@ jobs:
         with: { go-version-file: go.mod }
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Capture as root
+        if: runner.os == 'macOS'
+        run: |
+          go test -c -o capture.test ./internal/capture
+          sudo ./capture.test -test.v -test.run TestLiveCapture
+      - name: Live collector
+        if: runner.os == 'macOS'
+        run: go test -count=1 -v -run TestLive ./internal/collect
       - run: sh test/install_test.sh
       - run: CGO_ENABLED=0 go build -o eriw ./cmd/eriw && ./eriw --version
 
