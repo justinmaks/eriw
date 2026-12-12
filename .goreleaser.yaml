@@ -1,0 +1,34 @@
+version: 2
+project_name: eriw
+
+before:
+  hooks:
+    - go mod verify
+
+builds:
+  - main: ./cmd/eriw
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md, CHANGELOG.md]
+
+nfpms:
+  - formats: [deb, rpm, apk]
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    maintainer: justinmaks <justinmaks@users.noreply.github.com>
+    homepage: https://github.com/justinmaks/eriw
+    description: Terminal tool that shows and diagnoses the network of the machine it runs on.
+    license: MIT
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github-native
