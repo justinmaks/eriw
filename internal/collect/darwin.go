@@ -63,6 +63,10 @@ func (c *darwinCollector) Collect() *model.Snapshot {
 	s.Kernel = model.Kernel{Counters: map[string]uint64{}, Sysctl: c.sysctl}
 	parseMacStats(tcp, s.Kernel.Counters)
 	parseMacStats(udp, s.Kernel.Counters)
+	if hiddenMacStats(s.Kernel.Counters) {
+		clear(s.Kernel.Counters)
+		s.Limits = append(s.Limits, "macOS hides its TCP and UDP counters from this user: checks that need them cannot run (run as root)")
+	}
 
 	flows := parseNettop(top)
 	s.Conns = parseMacNetstat(sockets)

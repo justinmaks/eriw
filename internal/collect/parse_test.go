@@ -118,3 +118,12 @@ func FuzzParsers(f *testing.F) {
 		parseMacArp(s)
 	})
 }
+
+func TestHiddenMacStats(t *testing.T) {
+	if !hiddenMacStats(map[string]uint64{"TcpInSegs": 0, "TcpOutSegs": 0, "TcpRetransSegs": 0}) {
+		t.Error("zeros taken for a reading")
+	}
+	if hiddenMacStats(map[string]uint64{"TcpInSegs": 5, "TcpOutSegs": 4}) {
+		t.Error("a reading taken for a refusal")
+	}
+}

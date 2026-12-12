@@ -60,8 +60,12 @@ func TestLive(t *testing.T) {
 		t.Log("nettop:\n" + head(run("/usr/bin/nettop", "-x", "-n", "-L", "1")))
 		t.Log("netstat:\n" + head(run("/usr/sbin/netstat", "-anW")))
 	}
-	if s.Kernel.Counters["TcpOutSegs"] == 0 || len(s.Routing.Routes) == 0 {
-		t.Errorf("counters %v, %d routes", s.Kernel.Counters, len(s.Routing.Routes))
+	if len(s.Routing.Routes) == 0 {
+		t.Error("no routes")
+	}
+	// Either real counters or none. Zeros would pass for a healthy network.
+	if n, ok := s.Kernel.Counters["TcpOutSegs"]; ok && n == 0 || !ok && os.Geteuid() == 0 {
+		t.Errorf("counters as uid %d: %v\n%s", os.Geteuid(), s.Kernel.Counters, head(run("/usr/sbin/netstat", "-s", "-p", "tcp")))
 	}
 	up := false
 	for _, f := range s.Ifaces {

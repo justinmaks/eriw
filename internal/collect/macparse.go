@@ -220,3 +220,8 @@ func parseMacArp(text string) (out []model.Neigh) {
 	}
 	return
 }
+
+// hiddenMacStats reports whether the counters are a refusal rather than a
+// reading. macOS answers users without root with zeros, and passing those on
+// would make every check that relies on them report a healthy network.
+func hiddenMacStats(c map[string]uint64) bool { return c["TcpInSegs"] == 0 && c["TcpOutSegs"] == 0 }

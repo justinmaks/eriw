@@ -32,7 +32,10 @@ jobs:
           sudo ./capture.test -test.v -test.run TestLiveCapture
       - name: Live collector
         if: runner.os == 'macOS'
-        run: go test -count=1 -v -run TestLive ./internal/collect
+        run: |
+          go test -c -o collect.test ./internal/collect
+          ./collect.test -test.v -test.run TestLive
+          sudo ./collect.test -test.v -test.run TestLive
       - run: sh test/install_test.sh
       - run: CGO_ENABLED=0 go build -o eriw ./cmd/eriw && ./eriw --version
 
