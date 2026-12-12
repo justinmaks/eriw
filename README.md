@@ -118,7 +118,8 @@ or simply `sudo eriw` on the host.
 Whatever is missing is named on screen. A check that cannot run says so instead of reporting OK.
 
 Linux gives the most detail. **On macOS** there are no conntrack, queue, namespace or per-socket kernel counters, so
-fewer checks apply.
+fewer checks apply. It also hides its TCP and UDP counters from ordinary users: run `sudo eriw` there, or checks such as
+retransmissions and failed connects will say that they could not run.
 
 ## Good to know
 

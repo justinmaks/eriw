@@ -99,6 +99,11 @@ Recordings hold addresses, host, process and container names, and captured DNS/S
 payloads, command lines, HTTP query strings or headers other than Host. Files are created with mode 0600. Pcap
 files do contain payloads.
 
+## Planned
+
+- [ ] Homebrew tap (`brew install justinmaks/tap/eriw`). Needs a `justinmaks/homebrew-tap` repository, a Homebrew section
+  in `.goreleaser.yaml`, and a token for the release workflow that can write to the tap and nothing else.
+
 ## Not in v1
 
 eBPF, a non-interactive `doctor` command, a Prometheus endpoint, GeoIP, Windows.
